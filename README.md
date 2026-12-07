@@ -192,6 +192,12 @@ E2 missed fewer defects and produced better masks, but it also flagged more
 normal images. Since E2 changes both sampling and loss, these results show
 their combined effect.
 
+
+Experiment 3: CLAHE and clip-limit follow-up. We first tested CLAHE with a clip limit of 2.0 and an 8 × 8 tile grid, expecting local contrast enhancement to help reveal faint defects. Compared with Experiment 2 (no CLAHE), test Average Precision fell from 97.13% to 91.95%, and Dice on defective images fell from 72.51% to 68.05%. Missed defects increased from 4 to 10. This shows that CLAHE did not help at the setting tested, but one setting is not enough to conclude that CLAHE is unsuitable for this task.
+
+After observing those results, we added a follow-up sensitivity analysis with clip limits of 1.0 and 3.0. The tile grid, data split, model, and 40-epoch training budget remain fixed. We will compare the variants using validation Dice on defective images, with Experiment 2 as the no-CLAHE reference. The held-out test set will not be used to choose the clip limit.
+
+
 ## Important methodological rules
 
 - Never tune settings on the official test set.
