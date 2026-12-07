@@ -1,0 +1,207 @@
+# Improving Surface Defect Segmentation Using Image Processing and Mask-Guided Augmentation
+
+This repository implements the complete controlled experiment plan for the University of Winnipeg Digital Image Processing project. It uses the **Kolektor Surface-Defect Dataset 2 (KSDD2)** and a fixed **ImageNet-pretrained ResNet18-U-Net** to detect defective images and produce pixel-level defect masks.
+
+No numerical results are included in advance. All reported scores must be produced by running the code on the official split.
+
+## Research design
+
+| Experiment | Training condition | Direct comparison |
+|---|---|---|
+| E1 | Original images, BCE loss, no special augmentation | Direct baseline |
+| E2 | Balanced sampling + BCE/Dice loss | E2 vs E1: imbalance-handling package |
+| E3 | E2 + LAB-lightness CLAHE | E3 vs E2: CLAHE effect |
+| E4 | E2 + standard affine/intensity augmentation | E4 vs E2: ordinary augmentation effect |
+| E5 | E4 + mask-guided Copy-Paste | E5 vs E4: Copy-Paste effect |
+
+Experiments 3 and 4 are separate branches from Experiment 2. Experiment 4 does **not** include CLAHE. All experiments use the same seed, data split, architecture, input size, optimizer, learning rate, epoch count and evaluation code.
+
+## Outputs
+
+The model produces:
+
+1. A pixel-logit map.
+2. A sigmoid probability map.
+3. A validation-thresholded binary mask (`1 = defect`, `0 = normal`).
+4. An image-level decision derived from the mask using a minimum connected-component area.
+
+Pixel-level metrics: Dice, IoU, precision and recall.  
+Image-level metrics: Average Precision, precision, recall, F1 and false-negative rate.
+
+## Recommended environment
+
+Use **VS Code Remote SSH** with the university NVIDIA RTX A4000 server. Google Colab remains a fallback.
+
+### Virtual environment
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pip install -e .
+```
+
+For a CUDA-specific PyTorch build, follow the current PyTorch installation command approved for the server before installing the remaining requirements.
+
+Confirm the GPU:
+
+```bash
+python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
+```
+
+## Dataset setup
+
+KSDD2 is not bundled because the archive is approximately 853 MB and has its own license. Review the official page and license:
+
+- Dataset: https://www.vicos.si/resources/kolektorsdd2/
+- License: CC BY-NC-SA 4.0 for non-commercial use
+
+Automated setup after reviewing the license:
+
+```bash
+python scripts/download_dataset.py --accept-license
+```
+
+Or download manually and create:
+
+```text
+data/
+├── train/
+│   ├── 10000.png
+│   ├── 10000_GT.png
+│   └── ...
+└── test/
+    ├── 20000.png
+    ├── 20000_GT.png
+    └── ...
+```
+
+Raw images are inputs. Files ending in `_GT.png` are ground-truth masks and must never be treated as input samples.
+
+## Required verification before training
+
+Inspect image-mask pairing:
+
+```bash
+python scripts/inspect_dataset.py --folder data/train
+```
+
+Open `outputs/dataset_inspection.png` and confirm:
+
+- Every input has its matching mask.
+- Defective masks contain white pixels.
+- Normal masks are empty/black.
+- Overlays align with visible defects.
+
+Run automated tests:
+
+```bash
+pytest -q
+```
+
+## Smoke test
+
+Before full training, validate the complete baseline pipeline:
+
+```bash
+python scripts/train.py --config configs/exp1_baseline.yaml --smoke-test
+```
+
+This checks data loading, tensor dimensions, forward propagation, loss, backpropagation and checkpoint writing. A smoke-test checkpoint is not a research result.
+
+## Train and evaluate one experiment
+
+```bash
+python scripts/train.py --config configs/exp1_baseline.yaml
+python scripts/evaluate.py --config configs/exp1_baseline.yaml
+```
+
+Evaluation first calibrates the probability threshold and minimum region area on the validation subset. It then locks those settings and evaluates the official test set once.
+
+## Run the five experiments
+
+Run experiments individually so failures are easier to diagnose:
+
+```bash
+python scripts/train.py --config configs/exp1_baseline.yaml
+python scripts/evaluate.py --config configs/exp1_baseline.yaml
+
+python scripts/train.py --config configs/exp2_imbalance.yaml
+python scripts/evaluate.py --config configs/exp2_imbalance.yaml
+
+python scripts/train.py --config configs/exp3_clahe.yaml
+python scripts/evaluate.py --config configs/exp3_clahe.yaml
+
+python scripts/train.py --config configs/exp4_standard_augmentation.yaml
+python scripts/evaluate.py --config configs/exp4_standard_augmentation.yaml
+
+python scripts/train.py --config configs/exp5_copy_paste.yaml
+python scripts/evaluate.py --config configs/exp5_copy_paste.yaml
+```
+
+Or run all sequentially:
+
+```bash
+python scripts/run_all.py
+```
+
+Compare completed results:
+
+```bash
+python scripts/compare_results.py
+```
+
+## Result folders
+
+Each experiment creates:
+
+```text
+outputs/<experiment>/
+├── resolved_config.json
+├── best.pt
+├── last.pt
+├── history.csv
+├── validation_threshold_sweep.csv
+├── selected_thresholds.json
+├── test_metrics.json
+├── test_metrics.csv
+└── prediction_panels/
+```
+
+The final comparison is saved as:
+
+```text
+outputs/experiment_comparison.csv
+outputs/experiment_comparison.png
+```
+
+## Important methodological rules
+
+- Never tune settings on the official test set.
+- Never create Copy-Paste samples from validation or test images.
+- Keep `outputs/shared_split_seed42.json` unchanged across all experiments.
+- Keep the model and training schedule fixed across experiments.
+- Report Mixed SegDec-Net, DSR, SuperSimpleNet and In&Out only as published reference points unless independently reproduced under matching conditions.
+- Experiment 2 changes balanced sampling and BCE/Dice together, so it measures an **imbalance-handling package**, not their isolated effects.
+- Dice and IoU are reported both across all images and on defective images only. The latter prevents empty normal masks from dominating localization quality.
+- Average Precision uses a continuous top-k pixel probability score; the binary image decision uses the calibrated mask and connected-component area.
+
+## Code map
+
+| File | Responsibility |
+|---|---|
+| `data.py` | Pair images/masks, split data, datasets, weighted sampling |
+| `transforms.py` | Resize, normalization, CLAHE and ordinary augmentation |
+| `copy_paste.py` | Mask-guided defect extraction, blending and label composition |
+| `model.py` | Fixed ResNet18-U-Net |
+| `losses.py` | BCE and combined BCE/Dice losses |
+| `metrics.py` | Pixel- and image-level measurements |
+| `thresholds.py` | Validation-only threshold calibration |
+| `engine.py` | Training, inference and checkpoints |
+| `visualization.py` | Probability maps, masks and red overlays |
+
+## Reproducibility note
+
+The random seed is fixed, but GPU operations can still show small numerical variation between machines. For a stronger final paper, repeat the final comparison with three seeds if time permits and report mean ± standard deviation. The proposal's core deliverable can be completed with the fixed seed first.
+
