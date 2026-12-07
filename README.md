@@ -176,6 +176,22 @@ outputs/experiment_comparison.csv
 outputs/experiment_comparison.png
 ```
 
+
+## Results so far
+
+Evaluation used the same 1,004 held-out KSDD2 test images for both experiments.
+The probability threshold and minimum defect area were selected on validation,
+not on the test set.
+
+| Experiment | Image AP | Image F1 | Dice (defective images) | IoU (defective images) | Missed defects | False alarms |
+|---|---:|---:|---:|---:|---:|---:|
+| E1: BCE baseline | 95.42% | 90.18% | 70.07% | 59.11% | 9 | 13 |
+| E2: Balanced sampling + BCE–Dice | 97.13% | 87.24% | 72.51% | 61.06% | 4 | 27 |
+
+E2 missed fewer defects and produced better masks, but it also flagged more
+normal images. Since E2 changes both sampling and loss, these results show
+their combined effect.
+
 ## Important methodological rules
 
 - Never tune settings on the official test set.
