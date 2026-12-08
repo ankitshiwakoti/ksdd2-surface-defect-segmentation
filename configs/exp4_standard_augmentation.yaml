@@ -2,6 +2,7 @@ experiment_name: exp4_standard_augmentation
 seed: 42
 device: auto
 output_root: outputs
+# Reuse the same train/validation split across experiments.
 data: {train_dir: data/train, test_dir: data/test, validation_fraction: 0.20, split_file: outputs/shared_split_seed42.json}
 model: {architecture: unet, encoder: resnet18, encoder_weights: imagenet, in_channels: 3}
 preprocess:

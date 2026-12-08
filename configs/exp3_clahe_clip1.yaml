@@ -1,4 +1,4 @@
-experiment_name: exp3_clahe
+experiment_name: exp3_clahe_clip1
 seed: 42
 device: auto
 output_root: outputs
@@ -20,3 +20,9 @@ threshold_calibration:
   fnr_weight: 1.0
   topk_ratio: 0.001
 
+# After seeing the results from the original CLAHE run (clip limit 2.0), we tried
+# a lower clip limit of 1.0 to see whether milder contrast enhancement would
+# improve the defect masks. The best validation Dice on defective images went
+# from 71.44% to 73.14%, but one validation run wasn't enough to convince us to
+# replace the original setting. The follow-up runs shared an output folder, so
+# this score comes from the terminal log. We did not evaluate 1.0 on the test set.
