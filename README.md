@@ -369,9 +369,35 @@ unzip -tq data/KolektorSDD2.zip
 unzip -nq data/KolektorSDD2.zip -d data
 ```
 
-During dataset preparation, I encountered two duplicate files containing (copy) in their filenames. These files were moved outside the training directory. The original images and ground-truth masks were retained. After this correction, the dataset inspection confirmed 2,331 training images and 1,004 test images.
+During dataset preparation, I encountered two duplicate files containing
+`(copy)` in their filenames. The files were verified against the originals
+using the following commands:
 
+```bash
+cmp 'data/train/10301.png' 'data/train/10301 (copy).png'
+cmp 'data/train/10301_GT.png' 'data/train/10301_GT (copy).png'
+```
+
+If both commands return no output and exit successfully, the files are identical
+and can be moved outside the training directory:
+
+```bash
+mkdir -p data/excluded
+mv -n 'data/train/10301 (copy).png' data/excluded/
+mv -n 'data/train/10301_GT (copy).png' data/excluded/
+```
+
+The original images and ground-truth masks are retained.
+
+Inspect both datasets:
+
+```bash
+python scripts/inspect_dataset.py --folder data/train
 python scripts/inspect_dataset.py --folder data/test --output outputs/test_dataset_inspection.png
+```
+
+After this correction, the dataset inspection confirmed 2,331 training
+images and 1,004 test images.
 
 If the automated download fails because of network or SSL restrictions, download the dataset manually from the official website.
 
