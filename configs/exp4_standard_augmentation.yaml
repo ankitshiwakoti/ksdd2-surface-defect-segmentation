@@ -9,6 +9,16 @@ preprocess:
   height: 640
   width: 256
   standard_augmentation: true
+  augmentation_params:
+    horizontal_flip_p: 0.5
+    vertical_flip_p: 0.2
+    shift_limit: 0.03
+    scale_limit: 0.08
+    rotate_limit: 10
+    affine_p: 0.7
+    brightness_limit: 0.12
+    contrast_limit: 0.12
+    brightness_contrast_p: 0.4
   clahe: {enabled: false, clip_limit: 2.0, tile_grid_size: [8, 8]}
   copy_paste: {enabled: false, probability: 0.5, scale_range: [0.8, 1.2], feather_pixels: 3}
 loader: {batch_size: 8, num_workers: 4, pin_memory: true, balanced_sampling: true}
