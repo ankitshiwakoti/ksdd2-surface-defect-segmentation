@@ -16,3 +16,8 @@ __pycache__/
 *.pt
 *.pth
 *.ckpt
+
+# Generated packages and local credentials
+*.egg-info/
+.env
+.env.*
