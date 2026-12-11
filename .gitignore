@@ -6,3 +6,13 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 
+
+# Editor backups
+*.save
+*.swp
+*~
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt

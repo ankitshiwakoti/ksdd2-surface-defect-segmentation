@@ -1,0 +1,14 @@
+# Direct dependencies used in the experimental environment.
+# Python 3.10.18
+# Install PyTorch and torchvision separately for your platform.
+segmentation-models-pytorch==0.6.0
+albumentations==2.0.8
+opencv-python-headless==5.1.0.95
+numpy==2.2.6
+pandas==2.3.3
+scikit-learn==1.7.2
+matplotlib==3.10.9
+seaborn==0.13.2
+PyYAML==6.0.4
+tqdm==4.70.1
+pytest==9.2.0
