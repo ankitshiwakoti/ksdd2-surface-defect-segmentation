@@ -362,10 +362,12 @@ After reviewing the dataset license, download the dataset using:
 ```bash
 python scripts/download_dataset.py --accept-license
 ```
+```bash
 mkdir -p data
 curl --fail --location --output data/KolektorSDD2.zip https://data.vicos.si/datasets/KSDD/KolektorSDD2.zip
 unzip -tq data/KolektorSDD2.zip
 unzip -nq data/KolektorSDD2.zip -d data
+```
 
 During dataset preparation, I encountered two duplicate files containing (copy) in their filenames. These files were moved outside the training directory. The original images and ground-truth masks were retained. After this correction, the dataset inspection confirmed 2,331 training images and 1,004 test images.
 
