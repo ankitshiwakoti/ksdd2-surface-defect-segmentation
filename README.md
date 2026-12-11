@@ -179,7 +179,7 @@ outputs/experiment_comparison.png
 
 ## Results so far
 
-Evaluation used the same 1,004 held-out KSDD2 test images for both experiments.
+Evaluation used the same 1,004 held-out KSDD2 test images across the completed experiments.
 The probability threshold and minimum defect area were selected on validation,
 not on the test set.
 
@@ -187,6 +187,8 @@ not on the test set.
 |---|---:|---:|---:|---:|---:|---:|
 | E1: BCE baseline | 95.42% | 90.18% | 70.07% | 59.11% | 9 | 13 |
 | E2: Balanced sampling + BCE–Dice | 97.13% | 87.24% | 72.51% | 61.06% | 4 | 27 |
+| E3: CLAHE (original evaluation) | 91.95% | 75.19% | 68.05% | 57.39% | 10 | 56 |
+| E4: Standard augmentation | 95.49% | 78.07% | 72.87% | 61.58% | 5 | 54 |
 
 E2 missed fewer defects and produced better masks, but it also flagged more
 normal images. Since E2 changes both sampling and loss, these results show
@@ -197,6 +199,28 @@ Experiment 3: CLAHE and clip-limit follow-up. We first tested CLAHE with a clip 
 
 After observing those results, we added a follow-up sensitivity analysis with clip limits of 1.0 and 3.0. The tile grid, data split, model, and 40-epoch training budget remain fixed. We will compare the variants using validation Dice on defective images, with Experiment 2 as the no-CLAHE reference. The held-out test set will not be used to choose the clip limit.
 
+
+
+### Experiment 4: Standard augmentation
+
+Standard augmentation was applied to the training images using horizontal
+and vertical flips, shifting, scaling, rotation, and brightness/contrast
+adjustments. Geometric transformations were applied consistently to images
+and masks, with nearest-neighbor interpolation for the masks.
+
+The best validation Dice on defective images reached 76.83% at epoch 8,
+compared with 71.62% for Experiment 2.
+
+On the official test set, defective Dice increased from 72.51% to 72.87%,
+and IoU increased from 61.06% to 61.58%. However, image-level F1 decreased
+from 87.24% to 78.07%, while false alarms increased from 27 to 54.
+
+These results suggest a small improvement in defect localization but a
+reduction in image-level detection performance. Statistical significance
+cannot be established from a single training run.
+
+The selected probability threshold was 0.8, with a minimum connected
+component area of 20 pixels. Both settings were selected on validation.
 
 ## Important methodological rules
 
