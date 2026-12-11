@@ -47,8 +47,12 @@ def mask_guided_copy_paste(
     defect = cv2.resize(defect, (new_width, new_height), interpolation=cv2.INTER_LINEAR)
     defect_mask = cv2.resize(defect_mask, (new_width, new_height), interpolation=cv2.INTER_NEAREST)
 
+    # Skip defects that disappear during downscaling.
+    if not defect_mask.any():
+        return target_image, target_mask
+
     target_height, target_width = target_mask.shape[:2]
-    if new_width >= target_width or new_height >= target_height:
+    if new_width > target_width or new_height > target_height:
         return target_image, target_mask
 
     paste_x = random.randint(0, target_width - new_width)
@@ -58,7 +62,12 @@ def mask_guided_copy_paste(
     alpha = defect_mask.astype(np.float32)
     if feather_pixels > 0:
         kernel = feather_pixels * 2 + 1
-        alpha = cv2.GaussianBlur(alpha, (kernel, kernel), 0)
+        blurred_alpha = cv2.GaussianBlur(
+            alpha, (kernel, kernel), 0
+        )
+
+        # Preserve defect visibility while softening boundaries.
+        alpha = np.maximum(blurred_alpha, alpha * 0.75)
     alpha = np.clip(alpha[..., None], 0.0, 1.0)
 
     blended = region.astype(np.float32) * (1.0 - alpha) + defect.astype(np.float32) * alpha
