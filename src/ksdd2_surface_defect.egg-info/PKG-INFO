@@ -1,5 +1,0 @@
-Metadata-Version: 2.4
-Name: ksdd2-surface-defect
-Version: 1.0.0
-Summary: Controlled ResNet18-U-Net experiments for KSDD2 defect segmentation
-Requires-Python: >=3.10

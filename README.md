@@ -176,7 +176,7 @@ Dice and IoU were calculated for all images and separately for defective images.
 
 Average Precision was calculated using a continuous top-k pixel probability score.
 
-The probability threshold and minimum connected-component area were selected using the validation subset before evaluating the official test set.
+The probability threshold was used to convert the predicted probability map into a binary defect mask. The minimum connected-component area was used to determine whether an image should be classified as defective. Both parameters were selected using the validation subset before evaluating the official test set.
 
 ## 6. Experimental Results
 
@@ -309,7 +309,7 @@ cd ksdd2-surface-defect-segmentation
 Create and activate a virtual environment:
 
 ```bash
-python3 -m venv .venv
+python3.10 -m venv .venv
 source .venv/bin/activate
 ```
 
@@ -362,8 +362,18 @@ After reviewing the dataset license, download the dataset using:
 ```bash
 python scripts/download_dataset.py --accept-license
 ```
+mkdir -p data
+curl --fail --location --output data/KolektorSDD2.zip https://data.vicos.si/datasets/KSDD/KolektorSDD2.zip
+unzip -tq data/KolektorSDD2.zip
+unzip -nq data/KolektorSDD2.zip -d data
+
+During dataset preparation, I encountered two duplicate files containing (copy) in their filenames. These files were moved outside the training directory. The original images and ground-truth masks were retained. After this correction, the dataset inspection confirmed 2,331 training images and 1,004 test images.
+
+python scripts/inspect_dataset.py --folder data/test --output outputs/test_dataset_inspection.png
 
 If the automated download fails because of network or SSL restrictions, download the dataset manually from the official website.
+
+
 
 The dataset should have the following structure:
 
@@ -524,6 +534,8 @@ New training runs generate their outputs inside the outputs directory.
 
 The dataset and trained model checkpoints are not included in GitHub. To generate new checkpoints and prediction panels, the experiments must be trained and evaluated again.
 
+A full training run took approximately 11–13 minutes per experiment on the university's NVIDIA RTX A4000 GPU. Evaluation required additional time for threshold calibration and test predictions. Execution time may vary depending on hardware.
+
 ## 13. Limitations
 
 There are several limitations in this project.
@@ -567,6 +579,9 @@ Based on the experiments conducted, mask-guided Copy-Paste was the most effectiv
 
 6. Albumentations:
    https://github.com/albumentations-team/albumentations
+
+7. J. Bozic, D. Tabernik, and D. Skocaj, “Mixed supervision for surface-defect detection: From weakly to fully supervised       learning,” Computers in Industry, vol. 129, Art. no. 103459, 2021.
+https://doi.org/10.1016/j.compind.2021.103459
 
 The published approaches Mixed SegDec-Net, DSR, SuperSimpleNet and In&Out were considered during the literature review. They were not independently reproduced in this project and are not presented as directly comparable experimental results.
 
