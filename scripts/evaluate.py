@@ -41,6 +41,7 @@ def main():
     load_checkpoint(checkpoint_path, model, device)
     criterion = build_loss(config["loss"]).to(device)
 
+    # Determine the decision thresholds using validation data only.
     validation = collect_predictions(model, loaders["validation"], criterion, device)
     best, threshold_table = calibrate_thresholds(
         validation["probabilities"],
@@ -56,6 +57,7 @@ def main():
     }
     save_json(selected, output_dir / "selected_thresholds.json")
 
+    # Evaluate unseen test images using the already selected thresholds.
     test = collect_predictions(model, loaders["test"], criterion, device)
     test_metrics = summarize_predictions(
         test["probabilities"],
@@ -108,6 +110,7 @@ def main():
     plt.close(figure)
 
     visual_dir = ensure_dir(output_dir / "prediction_panels")
+    # Prioritize incorrect predictions for visual error analysis.
     outcome_priority = {"FN": 0, "FP": 1, "TP": 2, "TN": 3}
     order = sorted(range(len(per_image_rows)), key=lambda index: (outcome_priority[per_image_rows[index]["outcome"]], per_image_rows[index]["image_path"]))
     for index in order[: args.visual_count]:

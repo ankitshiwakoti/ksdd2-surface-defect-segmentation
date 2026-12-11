@@ -15,6 +15,7 @@ def binary_overlap_metrics(prediction: np.ndarray, target: np.ndarray) -> dict[s
     fp = np.logical_and(prediction, ~target).sum()
     fn = np.logical_and(~prediction, target).sum()
 
+    # A correctly predicted empty mask is treated as a perfect match.
     if prediction.sum() == 0 and target.sum() == 0:
         return {"dice": 1.0, "iou": 1.0, "pixel_precision": 1.0, "pixel_recall": 1.0}
 
@@ -32,6 +33,8 @@ def binary_overlap_metrics(prediction: np.ndarray, target: np.ndarray) -> dict[s
 
 def topk_image_score(probability: np.ndarray, ratio: float = 0.001) -> float:
     flattened = probability.reshape(-1)
+    # Use the strongest pixel responses for image-level AP so that
+    # small defects are not diluted by the normal background.
     k = max(1, int(round(flattened.size * ratio)))
     indices = np.argpartition(flattened, -k)[-k:]
     return float(flattened[indices].mean())
@@ -41,6 +44,8 @@ def has_large_component(binary_mask: np.ndarray, minimum_area: int) -> int:
     count, _, stats, _ = cv2.connectedComponentsWithStats(binary_mask.astype(np.uint8), connectivity=8)
     if count <= 1:
         return 0
+    # Ignore the background component and reject small isolated
+    # responses when making the image-level decision.
     largest = int(stats[1:, cv2.CC_STAT_AREA].max())
     return int(largest >= minimum_area)
 
@@ -62,6 +67,8 @@ def summarize_predictions(
         binary = probability >= probability_threshold
         metrics = binary_overlap_metrics(binary, target)
         overlap_all.append(metrics)
+        # Report defective-only overlap separately because empty
+        # normal masks can inflate the overall segmentation score.
         if image_label:
             overlap_defective.append(metrics)
         image_predictions.append(has_large_component(binary, minimum_component_area))

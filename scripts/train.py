@@ -39,6 +39,7 @@ def main():
     device = resolve_device(config.get("device", "auto"))
 
     output_root = Path(config["output_root"])
+    # Store smoke-test checkpoints separately from full experiments.
     if args.smoke_test:
         output_root = output_root / "smoke_tests"
     output_dir = ensure_dir(output_root / config["experiment_name"])
@@ -100,6 +101,8 @@ def main():
         print(json.dumps(row, indent=2))
 
         save_checkpoint(output_dir / "last.pt", model, optimizer, epoch, config, metrics)
+        # Select the checkpoint with the best defective-only validation
+        # Dice rather than relying on scores dominated by normal images.
         if metrics["dice_defective"] > best_dice:
             best_dice = metrics["dice_defective"]
             save_checkpoint(output_dir / "best.pt", model, optimizer, epoch, config, metrics)

@@ -41,6 +41,7 @@ def discover_records(folder: str | Path) -> list[SampleRecord]:
     if not folder.exists():
         raise FileNotFoundError(f"Dataset folder not found: {folder}")
     records: list[SampleRecord] = []
+    # Pair each input image with its corresponding ground-truth mask.
     for image_path in sorted(folder.glob("*.png")):
         if image_path.stem.endswith("_GT"):
             continue
@@ -56,6 +57,7 @@ def discover_records(folder: str | Path) -> list[SampleRecord]:
 
 def create_or_load_splits(data_config: dict, seed: int) -> dict[str, list[SampleRecord]]:
     split_file = Path(data_config["split_file"])
+    # Reuse the same split to ensure fair comparison across experiments.
     if split_file.exists():
         saved = load_json(split_file)
         return {
@@ -70,6 +72,7 @@ def create_or_load_splits(data_config: dict, seed: int) -> dict[str, list[Sample
         official_train,
         test_size=float(data_config.get("validation_fraction", 0.2)),
         random_state=seed,
+        # Preserve the proportion of defective and normal images.
         stratify=labels,
     )
     split = {"train": train_records, "validation": val_records, "test": official_test}
@@ -93,6 +96,8 @@ class KSDD2Dataset(Dataset):
         image = read_rgb(record.image_path)
         mask = read_binary_mask(record.mask_path)
 
+        # Copy-Paste is restricted to normal training samples.
+        # Donor defects also come from the training subset.
         copy_paste_cfg = self.preprocess.get("copy_paste", {})
         if (
             self.training
@@ -124,6 +129,7 @@ class KSDD2Dataset(Dataset):
         mask_tensor = transformed["mask"].float()
         if mask_tensor.ndim == 2:
             mask_tensor = mask_tensor.unsqueeze(0)
+        # Preserve binary labels after spatial transformations.
         mask_tensor = (mask_tensor > 0.5).float()
         return {
             "image": image_tensor,
@@ -138,6 +144,8 @@ def _balanced_sampler(records: list[SampleRecord]) -> WeightedRandomSampler:
     counts = np.bincount(labels, minlength=2)
     if np.any(counts == 0):
         raise RuntimeError("Balanced sampling requires both normal and defective training images.")
+    # Inverse class frequencies give minority samples a higher
+    # probability of being selected during training.
     class_weights = 1.0 / counts
     sample_weights = torch.as_tensor(class_weights[labels], dtype=torch.double)
     return WeightedRandomSampler(sample_weights, num_samples=len(records), replacement=True)

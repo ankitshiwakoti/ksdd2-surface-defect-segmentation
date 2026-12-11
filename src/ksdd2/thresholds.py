@@ -15,6 +15,8 @@ def calibrate_thresholds(
     fnr_weight = float(config.get("fnr_weight", 1.0))
     topk_ratio = float(config.get("topk_ratio", 0.001))
 
+    # Search candidate probability and area thresholds using
+    # validation predictions without consulting the test set.
     for threshold in config["probability_thresholds"]:
         for minimum_area in config["minimum_component_areas"]:
             metrics = summarize_predictions(
@@ -25,6 +27,8 @@ def calibrate_thresholds(
                 int(minimum_area),
                 topk_ratio,
             )
+            # Balance localization and image-level detection while
+            # penalizing missed defective images.
             metrics["selection_score"] = (
                 metrics["dice_defective"]
                 + metrics["iou_defective"]

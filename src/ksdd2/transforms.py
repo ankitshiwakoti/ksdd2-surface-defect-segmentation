@@ -39,6 +39,8 @@ def build_transform(config: dict, training: bool) -> A.Compose:
     # Default values preserve the original augmentation settings.
     aug = config.get("augmentation_params", {})
 
+    # Apply random augmentation only during training so that
+    # validation and test images remain consistent.
     if training and config.get("standard_augmentation", False):
         operations.extend(
             [
@@ -68,6 +70,9 @@ def build_transform(config: dict, training: bool) -> A.Compose:
             ]
         )
 
+    # Resize to a common input shape and normalize using ImageNet
+    # statistics to match the pretrained ResNet18 encoder.
+    # Nearest-neighbor interpolation preserves mask labels.
     operations.extend(
         [
             A.Resize(

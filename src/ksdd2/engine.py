@@ -18,6 +18,7 @@ def train_one_epoch(model, loader, criterion, optimizer, device, scaler) -> floa
         images = batch["image"].to(device, non_blocking=True)
         masks = batch["mask"].to(device, non_blocking=True)
         optimizer.zero_grad(set_to_none=True)
+        # Mixed precision reduces GPU memory usage during training.
         with torch.amp.autocast(device_type=device.type, enabled=amp_enabled):
             logits = model(images)
             loss = criterion(logits, masks)
@@ -44,6 +45,7 @@ def collect_predictions(model, loader, criterion, device) -> dict:
         masks = batch["mask"].to(device, non_blocking=True)
         logits = model(images)
         loss = criterion(logits, masks)
+        # Convert logits into probabilities before threshold calibration.
         batch_probabilities = torch.sigmoid(logits).cpu().numpy()[:, 0]
         batch_targets = masks.cpu().numpy()[:, 0].astype(np.uint8)
         probabilities.extend(batch_probabilities)
