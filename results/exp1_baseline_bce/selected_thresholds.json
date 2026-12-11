@@ -1,0 +1,5 @@
+{
+  "probability_threshold": 0.5,
+  "minimum_component_area": 20,
+  "selection_score": 2.2062179648108464
+}

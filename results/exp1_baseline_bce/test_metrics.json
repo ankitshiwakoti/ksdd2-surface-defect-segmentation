@@ -1,0 +1,16 @@
+{
+  "average_precision": 0.9541661297898161,
+  "image_precision": 0.8859649122807017,
+  "image_recall": 0.9181818181818182,
+  "image_f1": 0.9017857142857143,
+  "false_negative_rate": 0.08181818181818182,
+  "dice_all": 0.9462972540160804,
+  "iou_all": 0.9342829307698645,
+  "dice_defective": 0.7007494821104058,
+  "iou_defective": 0.5910914772085811,
+  "pixel_precision_defective": 0.781047507089472,
+  "pixel_recall_defective": 0.6851840163696921,
+  "probability_threshold": 0.5,
+  "minimum_component_area": 20,
+  "test_loss": 0.006707413012599684
+}

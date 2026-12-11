@@ -1,0 +1,2 @@
+experiment,average_precision,image_precision,image_recall,image_f1,false_negative_rate,dice_all,iou_all,dice_defective,iou_defective,pixel_precision_defective,pixel_recall_defective,probability_threshold,minimum_component_area,test_loss
+exp2_balanced_bce_dice,0.9712763792315517,0.7969924812030075,0.9636363636363636,0.8724279835390947,0.03636363636363636,0.933031101477073,0.9204797163120225,0.7251202352998294,0.6105603197933681,0.8265220407152054,0.6993076411677314,0.6,20,0.4778731009399748

@@ -1,0 +1,2 @@
+experiment,average_precision,image_precision,image_recall,image_f1,false_negative_rate,dice_all,iou_all,dice_defective,iou_defective,pixel_precision_defective,pixel_recall_defective,probability_threshold,minimum_component_area,test_loss
+exp3_clahe,0.919512849566744,0.6410256410256411,0.9090909090909091,0.7518796992481203,0.09090909090909091,0.8893013566295801,0.877613471164227,0.6805323823281677,0.5738538640807637,0.7455171762835456,0.6846970878401653,0.6,20,0.48577168856958947
